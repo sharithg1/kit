@@ -9,8 +9,9 @@
 //! - [`checkbox`]: gpui-component's `Checkbox` at its Tailwind size.
 //! - [`toasts`]: the toasts model and its overlay view.
 //! - [`panel_resize`]: side-panel resize handles and drag arithmetic.
-//! - [`platform`]: macOS wake / network-change events and the
-//!   `applicationShouldTerminate:` hook (the only `unsafe` in kit).
+//! - [`platform`]: macOS wake / network-change events, the
+//!   `applicationShouldTerminate:` hook and [`platform::KeepAwake`] (the
+//!   only `unsafe` in kit).
 //! - [`dev`] (feature `dev`): drive a window from a command file; with
 //!   `screenshot`, render one offscreen to a PNG.
 //! - `updater` (feature `updater`): self-update from a tauri-plugin-updater

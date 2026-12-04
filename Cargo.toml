@@ -44,13 +44,14 @@ image = { version = "0.25", default-features = false, features = ["png"], option
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # platform/: the wake (NSWorkspace) and network-change (SystemConfiguration)
-# notifications, and the applicationShouldTerminate: hook (NSApplication).
+# notifications, the applicationShouldTerminate: hook (NSApplication), and
+# KeepAwake (NSProcessInfo activities; bitflags comes with that feature).
 # All MIT / Apache-2.0, already in the tree through gpui (objc2 family).
 block2 = "0.6"
 core-foundation = "0.9"
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSWorkspace"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSNotification", "NSObject", "NSOperation", "NSString"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString"] }
 system-configuration = "0.6"
 # updater (install.rs): renameat_with(RENAME_SWAP) swaps the .app bundles (Apache-2.0 / MIT).
 rustix = { version = "1", features = ["fs"], optional = true }
