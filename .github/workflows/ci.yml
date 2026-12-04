@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust (rust-toolchain.toml)
+        run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  # Licences of every dependency on the macOS targets (deny.toml): no GPL /
+  # AGPL / LGPL. cargo-deny only reads cargo metadata, so Linux is fine.
+  deny:
+    name: cargo deny (licences)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust (rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22
+      - run: cargo deny --locked check licenses
+
+  # GPUI and the platform hooks are macOS-only: clippy and tests on Apple
+  # silicon, then the Intel build.
+  macos:
+    name: macOS (clippy + test arm64, build x86_64)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust (rust-toolchain.toml) + x86_64 target
+        run: |
+          rustup toolchain install
+          rustup target add x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: clippy (default features)
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: clippy (all features)
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
+      - name: test (all features)
+        run: cargo test --all-features --locked
+      - name: build x86_64 (all features)
+        if: ${{ !cancelled() }}
+        run: cargo build --all-targets --all-features --locked --target x86_64-apple-darwin

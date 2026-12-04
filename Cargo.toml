@@ -2,19 +2,26 @@
 name = "kit"
 description = "Shared GPUI UI kit for Boa and Civet: theme, fonts, chrome, toasts, platform hooks, updater, dev tooling"
 version = "0.1.0"
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
-publish.workspace = true
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/sharithg1/kit"
+# Used as a git dependency (pinned by rev), not from crates.io.
+publish = false
 
 [dependencies]
 anyhow = "1"
 futures = "0.3"
-gpui.workspace = true
-gpui-component.workspace = true
-gpui-component-assets.workspace = true
+# GPUI comes from the `gpui-pre-*` crates.io snapshots of Zed's crates, the
+# exact pin gpui-component 0.11.0 is built against. kit's API uses their
+# types, so every app must pin exactly these versions too. Bump gpui,
+# gpui-component and gpui-component-assets together, here first, then in each
+# app.
+gpui = { package = "gpui-pre", version = "=0.3.14" }
+gpui-component = { version = "=0.11.0", default-features = false }
+gpui-component-assets = { package = "gpui-kit-assets", version = "=0.11.0" }
 rust-embed = { version = "8", features = ["include-exclude"] }
-tracing.workspace = true
+tracing = "0.1.44"
 
 # updater: the in-app updater, with the stack tauri-plugin-updater used, so an
 # app fetches, verifies and unpacks the same release feed the same way.
@@ -27,8 +34,8 @@ flate2 = { version = "1", optional = true }
 minisign-verify = { version = "0.3", optional = true }
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"], optional = true }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"], optional = true }
-serde = { workspace = true, optional = true }
-serde_json = { workspace = true, optional = true }
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde_json = { version = "1.0.154", optional = true }
 tar = { version = "0.4", optional = true }
 tempfile = { version = "3", optional = true }
 
@@ -62,7 +69,11 @@ updater = ["dep:base64", "dep:flate2", "dep:minisign-verify", "dep:reqwest", "de
 updater-test-support = ["updater"]
 
 [dev-dependencies]
-gpui = { workspace = true, features = ["test-support"] }
+gpui = { package = "gpui-pre", version = "=0.3.14", features = ["test-support"] }
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

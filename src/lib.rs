@@ -17,8 +17,8 @@
 //!   style release feed: `latest.json`, minisign verification, the `.app`
 //!   swap and relaunch, and the check → download → ready state machine.
 //!
-//! See README.md for how an app uses it. GPUI is pinned with `=` (see the
-//! workspace `Cargo.toml`): an app must use exactly the gpui /
+//! See README.md for how an app uses it. GPUI is pinned with `=` (see
+//! `Cargo.toml`): an app must use exactly the gpui /
 //! gpui-component versions kit is built against.
 
 pub mod assets;

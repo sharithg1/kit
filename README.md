@@ -1,6 +1,6 @@
 # kit
 
-The GPUI building blocks Boa and Civet share, so both apps look and behave
+The [GPUI](https://gpui.rs/) building blocks Boa and Civet share, so both apps look and behave
 the same. Both apps' Tauri UIs used the same design (main.css `.dark`, the
 13 px type scale, Geist / Geist Mono, shadcn/ui pieces); kit is that design
 as GPUI code, extracted from Boa's port.
@@ -42,15 +42,45 @@ menus need it). Read colours with `kit::theme::ActivePalette`
 
 ## Versions
 
-GPUI and gpui-component are pinned with `=` in the workspace `Cargo.toml`,
+GPUI and gpui-component are pinned with `=` in `Cargo.toml`,
 and kit's public API uses their types: **an app must build against exactly
 the versions kit does**, or the types won't match. Bump gpui, gpui_platform
 and gpui-component together, in kit first, then in each app.
 
-## Moving it out
+## Depending on it
 
-kit lives in Boa's workspace while its API settles, verified by Boa's tests
-and screenshots. When Civet starts using it, move it to its own repository
-(`git filter-repo --path crates/kit` keeps the history) and depend on it by
-git rev from both apps, with a local `[patch]` in `.cargo/config.toml` (not
-committed) for working on kit and an app side by side.
+Pin a commit, and the exact GPUI versions above:
+
+```toml
+[dependencies]
+kit = { git = "https://github.com/sharithg1/kit", rev = "<commit>", features = ["updater"] }
+```
+
+To work on kit and an app side by side, point the app at a local checkout
+in the app's `.cargo/config.toml` (keep it out of git):
+
+```toml
+[patch."https://github.com/sharithg1/kit"]
+kit = { path = "../kit" }
+```
+
+Then land the kit change first and bump the app's `rev`.
+
+## Development
+
+```sh
+cargo fmt --all --check
+cargo clippy --all-targets --locked -- -D warnings
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo deny --locked check licenses
+```
+
+CI (`.github/workflows/ci.yml`) runs all of these. macOS only (GPUI, the
+platform hooks). Dependencies must stay MIT / Apache-2.0 / BSD-style or
+unmodified MPL-2.0 (`deny.toml`). kit was extracted from Boa
+(github.com/sharithg1/boa), which keeps its history up to the move.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
