@@ -19,12 +19,18 @@
 //! [`terminate`] routes AppKit's `applicationShouldTerminate:` (Dock →
 //! Quit, logout, restart) to the app, added to GPUI's app delegate; the only
 //! other `unsafe`, also approved by the user.
+//!
+//! [`awake`]: [`KeepAwake`] keeps the Mac from idle sleep while it lives,
+//! like `caffeinate` (`NSProcessInfo` activities; one scoped `unsafe`).
 
 use futures::channel::mpsc;
 
+pub mod awake;
 #[cfg(target_os = "macos")]
 mod macos;
 pub mod terminate;
+
+pub use awake::KeepAwake;
 
 /// Something that should make the app check its connections now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
