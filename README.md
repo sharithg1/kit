@@ -13,7 +13,7 @@ policy on top (see how `boa-app` does it below).
 
 | Module | What |
 |---|---|
-| `theme` | `Palette` (main.css `.dark` tokens), `text::*` type scale, `radius::*`, fonts; `init` maps them onto gpui-component's `Theme` |
+| `theme` | the built-in colour themes (`THEMES`: the original main.css `.dark` as Default Dark, plus VS Code-style Dark Modern, Dark+, Light Modern, Light+, Monokai, Solarized, One Dark, Dracula, Nord, GitHub, Default Light), each a `Palette` with chrome tokens, `Syntax`, `EditorColors` and `Ansi`; `text::*` type scale, `radius::*`, fonts; `init` / `set(id)` install one onto gpui-component's `Theme` and refresh the windows; `picker::ThemePicker`, VS Code's "Color Theme" quick pick with live preview |
 | `assets` | the Geist / Geist Mono TTFs (`load_fonts`), `Layered<AppEmbed>`: an app's embedded files over kit's and gpui-component's icons |
 | `chrome` | `icon`, `tooltip`, `icon_button`, `menu_row`, `status_dot`, `kbd`, `vsep`, `WindowDrag`, traffic-lights inset |
 | `checkbox` | gpui-component's `Checkbox` at its Tailwind size (`WithRem`) |
@@ -36,7 +36,11 @@ gpui_platform::application().with_assets(kit::assets::Layered::<AppAssets>::defa
 ```
 
 Every window's root must be gpui-component's `Root` (dialogs, popovers and
-menus need it). Read colours with `kit::theme::ActivePalette`
+menus need it). To switch themes, the app calls `kit::theme::set(id, cx)` and
+rebuilds its own palette from the returned one (its tokens follow the
+theme), and saves the id in its prefs. `kit::theme::picker::bind_keys(cx)` at
+startup; the app opens a `ThemePicker` over the window and handles its
+`Preview` / `Confirm` / `Cancel` events. Read colours with `kit::theme::ActivePalette`
 (`cx.palette()`), or with an app palette that derefs to kit's, as Boa's
 `theme::Palette` does to add its SQL editor tokens.
 
