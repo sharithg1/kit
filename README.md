@@ -82,20 +82,28 @@ change to the public API (a type or signature change, a gpui /
 gpui-component bump) bumps the minor version (`0.1.3` → `0.2.0`), anything
 else the patch version (`0.1.3` → `0.1.4`).
 
-1. In the PR, or a follow-up PR, bump `version` in `Cargo.toml` and
-   update `Cargo.lock` (`cargo check`).
-2. Merge it, then tag the merge commit on `main` and push the tag:
+A release is a tag and its release notes; kit is a library, so apps fetch
+the source at the tag and nothing is built or attached.
 
-   ```sh
-   git fetch origin
-   git tag -a v0.2.0 origin/main -m "kit v0.2.0"
-   git push origin v0.2.0
-   ```
+**Actions → Cut release → Run workflow** on `main`: pick `patch` / `minor` /
+`major`, or type an exact version (e.g. `0.2.0-rc.1`); tick *dry run* to see
+the bump without pushing. It runs `scripts/release.sh`, which bumps
+`Cargo.toml` and `Cargo.lock`, commits "Release vX.Y.Z" on `main` and tags
+it, then pushes both and publishes the GitHub release with generated notes.
 
-3. `.github/workflows/release.yml` checks that the tag matches `Cargo.toml`
-   and is on `main`, then publishes the GitHub release with generated notes.
-4. Bump `tag = "…"` in each app (Cargo.toml's `[dependencies]` and
-   `[dev-dependencies]`), then `cargo update -p kit`.
+From a laptop instead, on an up-to-date `main`:
+
+```sh
+scripts/release.sh 0.2.0            # --dry-run to preview
+git push --atomic origin main v0.2.0
+```
+
+Pushing the tag runs `.github/workflows/release.yml`, which checks that the
+tag matches `Cargo.toml` / `Cargo.lock` (`scripts/version.sh`) and is on
+`main`, then publishes the release.
+
+Then bump `tag = "…"` in each app (Cargo.toml's `[dependencies]` and
+`[dev-dependencies]`) and run `cargo update -p kit`.
 
 Never move or delete a published tag: apps' lockfiles point at its commit.
 
