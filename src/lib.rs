@@ -1,8 +1,10 @@
 //! kit: the GPUI building blocks Boa and Civet share, so both apps look and
 //! behave the same. Nothing here knows about Postgres or terminals.
 //!
-//! - [`theme`]: the shared dark palette, type scale, radii and fonts, mapped
-//!   onto gpui-component's `Theme`.
+//! - [`theme`]: the built-in colour themes (chrome, syntax, editor and
+//!   terminal colours), type scale, radii and fonts, mapped onto
+//!   gpui-component's `Theme`; switched at runtime with [`theme::set`] and
+//!   picked with [`theme::picker::ThemePicker`].
 //! - [`assets`]: the bundled Geist faces and a layered asset source.
 //! - [`chrome`]: icons, the ghost icon button, menu rows, status dots,
 //!   keycaps, window dragging from title rows.
