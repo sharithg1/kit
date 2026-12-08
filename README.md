@@ -53,12 +53,17 @@ and gpui-component together, in kit first, then in each app.
 
 ## Depending on it
 
-Pin a commit, and the exact GPUI versions above:
+Pin a [release](https://github.com/sharithg1/kit/releases) by its tag, and
+the exact GPUI versions above:
 
 ```toml
 [dependencies]
-kit = { git = "https://github.com/sharithg1/kit", rev = "<commit>", features = ["updater"] }
+kit = { git = "https://github.com/sharithg1/kit", tag = "v0.1.0", features = ["updater"] }
 ```
+
+An app that has kit in `[dev-dependencies]` too (for test-support features)
+pins the same tag there. Cargo.lock records the commit the tag resolved to,
+so a build never changes under an app until it bumps the tag.
 
 To work on kit and an app side by side, point the app at a local checkout
 in the app's `.cargo/config.toml` (keep it out of git):
@@ -68,7 +73,31 @@ in the app's `.cargo/config.toml` (keep it out of git):
 kit = { path = "../kit" }
 ```
 
-Then land the kit change first and bump the app's `rev`.
+Then land the kit change first, release it, and bump the app's `tag`.
+
+## Releases
+
+kit follows semver, pre-1.0 style: while the version is `0.x`, a breaking
+change to the public API (a type or signature change, a gpui /
+gpui-component bump) bumps the minor version (`0.1.3` → `0.2.0`), anything
+else the patch version (`0.1.3` → `0.1.4`).
+
+1. In the PR, or a follow-up PR, bump `version` in `Cargo.toml` and
+   update `Cargo.lock` (`cargo check`).
+2. Merge it, then tag the merge commit on `main` and push the tag:
+
+   ```sh
+   git fetch origin
+   git tag -a v0.2.0 origin/main -m "kit v0.2.0"
+   git push origin v0.2.0
+   ```
+
+3. `.github/workflows/release.yml` checks that the tag matches `Cargo.toml`
+   and is on `main`, then publishes the GitHub release with generated notes.
+4. Bump `tag = "…"` in each app (Cargo.toml's `[dependencies]` and
+   `[dev-dependencies]`), then `cargo update -p kit`.
+
+Never move or delete a published tag: apps' lockfiles point at its commit.
 
 ## Development
 
